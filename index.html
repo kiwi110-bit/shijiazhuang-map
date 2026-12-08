@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字乡愁·道德图谱·法治印记｜石家庄（可编辑版）</title>
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --paper:#f5efe3; --paper2:#fbf7ee; --ink:#22201c; --ink2:#57524a;
+  --de:#b5432f; --fa:#2f5d8a; --he:#c08a22; --ze:#4a6b4a;
+  --line:rgba(34,32,28,.14);
+  --serif:"Noto Serif SC","Songti SC",Songti,SimSun,serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--sans);
+  background-image:
+    radial-gradient(circle at 12% 8%,rgba(181,67,47,.07),transparent 42%),
+    radial-gradient(circle at 88% 92%,rgba(47,93,138,.07),transparent 46%);
+}
+/* ============ 顶部 ============ */
+header{
+  position:sticky;top:0;z-index:1200;background:rgba(245,239,227,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding:10px 20px 9px;
+}
+.brandline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.seal{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border:1.5px solid var(--de);color:var(--de);
+  font-family:var(--serif);font-size:15px;border-radius:3px;font-weight:700;
+  transform:translateY(3px);flex:0 0 auto;
+}
+h1{font-family:var(--serif);font-size:18px;margin:0;letter-spacing:2px;font-weight:700}
+h1 em{font-style:normal;color:var(--de)}
+.sub{font-size:11.5px;color:var(--ink2);letter-spacing:1px;font-family:var(--serif)}
+.chips{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:rgba(255,255,255,.5);color:var(--ink2);
+  font-size:12px;padding:4px 11px;border-radius:20px;cursor:pointer;
+  font-family:var(--sans);transition:.18s;letter-spacing:.5px;
+}
+.chip:hover{background:#fff}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip[data-k="de"].on{background:var(--de);border-color:var(--de)}
+.chip[data-k="fa"].on{background:var(--fa);border-color:var(--fa)}
+.chip[data-k="he"].on{background:var(--he);border-color:var(--he)}
+.chip[data-k="ze"].on{background:var(--ze);border-color:var(--ze)}
+
+/* ============ 主体 ============ */
+main{display:grid;grid-template-columns:1.32fr 1fr;height:calc(100vh - 92px)}
+#mapwrap{position:relative;border-right:1px solid var(--line)}
+#map{position:absolute;inset:0;background:#e8e2d4}
+.leaflet-container{font-family:var(--sans);background:#e8e2d4}
+.leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.7)!important}
+
+/* 地图上的点位标记 */
+.pin{position:relative;width:30px;height:38px;cursor:pointer}
+.pin .dot{
+  position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:26px;height:26px;border-radius:50% 50% 50% 4px;rotate:45deg;
+  border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.28);
+  display:flex;align-items:center;justify-content:center;
+}
+.pin .dot span{rotate:-45deg;color:#fff;font-family:var(--serif);font-size:12px;font-weight:700}
+.pin.active .dot{transform:translateX(-50%) scale(1.18);box-shadow:0 0 0 8px rgba(181,67,47,.16),0 3px 12px rgba(0,0,0,.3)}
+.pin[data-k="de"] .dot{background:var(--de)}
+.pin[data-k="fa"] .dot{background:var(--fa)}
+.pin[data-k="he"] .dot{background:var(--he)}
+.pin[data-k="ze"] .dot{background:var(--ze)}
+
+/* 右侧面板 */
+#panel{overflow-y:auto;background:var(--paper2);padding:22px 24px 60px;position:relative}
+#panel::-webkit-scrollbar{width:6px}
+#panel::-webkit-scrollbar-thumb{background:rgba(34,32,28,.18);border-radius:3px}
+
+.kicker{
+  font-size:11px;letter-spacing:2.5px;color:var(--ink2);font-family:var(--serif);
+  display:flex;align-items:center;gap:8px;margin-bottom:8px;
+}
+.kicker::after{content:"";flex:1;height:1px;background:var(--line)}
+.pt-title{font-family:var(--serif);font-size:23px;line-height:1.35;margin:0 0 4px;font-weight:700}
+.pt-place{font-size:12px;color:var(--ink2);letter-spacing:.5px;margin-bottom:14px}
+.badge{
+  display:inline-block;font-size:11px;padding:2px 9px;border-radius:3px;color:#fff;
+  letter-spacing:1px;margin-bottom:12px;font-family:var(--serif);
+}
+.quote{
+  font-family:var(--serif);font-size:15px;line-height:1.85;color:var(--ink);
+  border-left:3px solid var(--de);padding:2px 0 2px 13px;margin:16px 0 20px;
+  background:linear-gradient(90deg,rgba(181,67,47,.06),transparent)
+}
+.quote[data-k="fa"]{border-color:var(--fa);background:linear-gradient(90deg,rgba(47,93,138,.07),transparent)}
+.quote[data-k="he"]{border-color:var(--he);background:linear-gradient(90deg,rgba(192,138,34,.09),transparent)}
+.quote[data-k="ze"]{border-color:var(--ze);background:linear-gradient(90deg,rgba(74,107,74,.08),transparent)}
+.sec-h{
+  font-family:var(--serif);font-size:13px;letter-spacing:1.5px;color:var(--ink);
+  margin:22px 0 9px;padding-bottom:6px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:7px;
+}
+.sec-h i{width:5px;height:5px;background:var(--de);border-radius:50%;display:inline-block}
+p.body{font-size:13.5px;line-height:1.95;color:#3a362f;margin:0 0 12px;text-align:justify}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.tag{font-size:11px;color:var(--ink2);border:1px solid var(--line);padding:2px 8px;border-radius:12px;background:#fff}
+.task{
+  background:#fff;border:1px solid var(--line);border-left:3px solid var(--he);
+  padding:12px 14px;margin-top:10px;font-size:12.5px;line-height:1.85;color:#3a362f;
+}
+.task b{font-family:var(--serif);color:var(--he);letter-spacing:1px}
+figure.hero{margin:0 0 18px;border:1px solid var(--line);background:#fff;overflow:hidden}
+figure.hero img{display:block;width:100%;height:210px;object-fit:cover}
+figure.hero figcaption{font-size:10.5px;color:#8a8378;padding:6px 9px;border-top:1px solid var(--line);letter-spacing:.3px}
+figure.hero[data-k="de"]{border-top:3px solid var(--de)}
+figure.hero[data-k="fa"]{border-top:3px solid var(--fa)}
+figure.hero[data-k="he"]{border-top:3px solid var(--he)}
+figure.hero[data-k="ze"]{border-top:3px solid var(--ze)}
+.idx-thumb{width:38px;height:28px;flex:0 0 38px;border-radius:2px;background-size:cover;background-position:center;border:1px solid var(--line);margin-top:1px}
+.note{
+  margin-top:26px;font-size:11.5px;line-height:1.8;color:#8a8378;
+  border-top:1px dashed var(--line);padding-top:12px;
+}
+
+/* 索引列表 */
+.idx{display:flex;flex-direction:column;gap:2px}
+.idx-item{
+  display:flex;gap:11px;align-items:flex-start;padding:9px 10px;cursor:pointer;
+  border-radius:4px;transition:.15s;border:1px solid transparent;
+}
+.idx-item:hover{background:#fff;border-color:var(--line)}
+.idx-item.active{background:#fff;border-color:var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.idx-no{font-family:var(--serif);font-size:12px;color:#9a9285;width:18px;flex:0 0 18px;padding-top:1px}
+.idx-txt{flex:1}
+.idx-name{font-size:13px;font-weight:500;line-height:1.5;display:block}
+.idx-meta{font-size:11px;color:var(--ink2);margin-top:2px;display:block}
+.idx-bar{width:3px;height:15px;border-radius:2px;margin-top:4px;flex:0 0 3px}
+
+/* 统计条 */
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 6px}
+.stat .cell{background:#fff;border:1px solid var(--line);padding:9px 6px;text-align:center}
+.stat .n{font-family:var(--serif);font-size:19px;display:block;line-height:1.2}
+.stat .l{font-size:10px;color:var(--ink2);letter-spacing:.5px}
+
+.maplegend{
+  position:absolute;left:14px;bottom:14px;z-index:600;background:rgba(251,247,238,.94);
+  border:1px solid var(--line);padding:9px 11px;font-size:10.5px;line-height:1.9;color:var(--ink2);
+  border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.07)
+}
+.maplegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.maptip{
+  position:absolute;right:14px;top:14px;z-index:600;background:rgba(251,247,238,.94);
+  border:1px solid var(--line);padding:7px 10px;font-size:10.5px;color:var(--ink2);border-radius:3px
+}
+@media(max-width:860px){
+  main{grid-template-columns:1fr;height:auto;grid-template-rows:46vh auto}
+  #mapwrap{border-right:none;border-bottom:1px solid var(--line)}
+  h1{font-size:16px}
+  #panel{padding:18px 16px 50px}
+  .pt-title{font-size:20px}
+  .maplegend{font-size:9.5px;padding:6px 8px}
+  .maptip{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brandline">
+    <span class="seal">乡</span>
+    <h1>数字乡愁 · 道德图谱 · <em>法治印记</em></h1>
+    <span class="sub">石家庄 · 一座火车拉来的城市的九个坐标</span>
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-k="all">全部 9 处</button>
+    <button class="chip" data-k="de">道德文化传承</button>
+    <button class="chip" data-k="fa">法治建设实践</button>
+    <button class="chip" data-k="he">核心价值观</button>
+    <button class="chip" data-k="ze">挑战与青年责任</button>
+    <button class="chip" data-k="intro">作品说明</button>
+  </div>
+</header>
+
+<main>
+  <div id="mapwrap">
+    <div id="map"></div>
+    <div class="maplegend">
+      <i style="background:#b5432f"></i>道德文化传承　<i style="background:#2f5d8a"></i>法治建设实践<br>
+      <i style="background:#c08a22"></i>社会主义核心价值观　<i style="background:#4a6b4a"></i>挑战与青年责任
+    </div>
+    <div class="maptip">点击标记查看点位解读</div>
+  </div>
+  <section id="panel"></section>
+</main>
+
+<script src="https://fastly.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ================= 数据：九个点位 ================= */
+/* =====================================================================
+   石家庄数字人文地图 · 可编辑源码（单文件，双击即可用浏览器打开）
+   ---------------------------------------------------------------------
+   【要改哪里，只看这三处】
+   1) 点位内容：往下找 const POINTS = [ ... ]，每个对象就是一张卡片
+        id    序号（显示在地图标记里，从 1 开始不重复）
+        k     维度：de=道德文化传承 / fa=法治建设实践 / he=核心价值观 / ze=挑战与责任
+        name  点位名；place 地点说明
+        tag   一句话标签，显示在索引列表第二行
+        lat/lng 经纬度（纬度在前，经度在后），高德坐标可直接用
+        quote 卡片里的那句提炼语
+        img   照片地址：填网址，或填你本地图片相对路径（如 assets/1.jpg）
+        cap   照片下面的小字说明（图源）
+        body  解读正文，字符串数组，一段一句
+        tags  底部小标签
+   2) 维度配色：往上找 const DIM = { ... }，改 color 即可换色
+   3) 底图与初始视野：往下找 L.tileLayer(...) 和 setView([纬度,经度], 缩放级别)
+   ---------------------------------------------------------------------
+   【换成自己的照片】把图片放进和本文件同级的 assets 文件夹，img 写 assets/1.jpg
+   【想直接发给别人】把 html 和 assets 文件夹一起打包压缩发送，别只发 html
+   ===================================================================== */
+
+const DIM = {
+  de:{name:"道德文化传承", short:"德", color:"#b5432f"},
+  fa:{name:"法治建设实践", short:"法", color:"#2f5d8a"},
+  he:{name:"社会主义核心价值观", short:"核", color:"#c08a22"},
+  ze:{name:"发展挑战与青年责任", short:"责", color:"#4a6b4a"}
+};
+
+const POINTS = [
+  {
+    id:1, k:"de", name:"大石桥 · 正太饭店", place:"中山路与站前街交口一带 · 老火车站片区",
+    tag:"诚信 · 契约 · 公共心", lat:38.0438, lng:114.4975,
+    quote:"一座由商民集资修起来的桥，是这座城市最早的「履约记录」。",
+    img:"assets/01-dashiqiao.jpg",
+    cap:"正太饭店与正太广场 · 图源：视觉中国",
+    body:[
+      "1907年正太铁路通车，铁轨把老石家庄村一分为二，行人往来屡有死伤。据地方志记载，当地各界集资建起这座石桥，「大石桥」由此得名。它不是官府拨款，而是商户、铁路职工、乡民共同凑钱修成的公共设施——一座桥，就是一份看得见的契约。",
+      "紧邻的正太饭店是石家庄最早的西式旅馆之一，1912年孙中山视察正太铁路时曾在此下榻。商埠初开，旅馆、货栈、票号靠的都是「一言为定」的信誉；今天的市场秩序、合同精神，源头正在这种市井信用里。",
+      "把这两个点位放在地图的起点，是想说明一件事：道德不是悬空的口号。它曾经是一块集资碑上的名字，如今是营业执照上的承诺、是商家门口的「明码标价」。"
+    ],
+    tags:["《新时代公民道德建设实施纲要》","诚实守信","公共精神"]
+  },
+  {
+    id:2, k:"de", name:"梅花惨案纪念馆", place:"藁城区梅花镇梅花村东南",
+    tag:"民族苦难 · 集体记忆 · 勿忘国耻", lat:37.9300, lng:114.7950,
+    quote:"一千五百四十七个名字，比任何一句口号都更能说明和平的代价。",
+    img:"assets/02-meihua.jpg",
+    cap:"梅花惨案纪念馆正门 · 图源：网络公开资料",
+    body:[
+      "1937年10月，吕正操率部在梅花镇阻击日军后转移，并通知村民撤离，部分群众因战事阻隔未能及时走脱。10月12日（农历九月初九）起，日军在此连续烧杀数日，遇难群众1547人，46户被杀绝，烧毁房屋店铺600余间，留下辘轳把水坑、血井、三十六口坟等遗址。",
+      "这里是国家级抗战纪念设施、省级爱国主义教育基地。它承载的是一种与「个体英雄」不同的道德形态：不是某个人如何壮烈，而是一群普通人如何在毫无准备的情况下承受暴力。这种记忆更难处理，也更容易被抽象成一句「勿忘国耻」就轻轻带过。",
+      "把惨案放进地图，是因为革命道德不能只由纪念碑上的名字构成。英雄叙事回答「人应当怎样活」，惨案遗址回答「人可能怎样被毁掉」——后者的警醒，恰恰是和平年代最容易被省略的那一半。"
+    ],
+    tags:["抗战记忆","国家级纪念设施","和平教育"]
+  },
+  {
+    id:3, k:"fa", name:"石家庄市中级人民法院", place:"中山东路 · 诉讼服务中心",
+    tag:"司法公开 · 权利保障 · 程序正义", lat:38.0430, lng:114.5090,
+    quote:"正义不但要实现，还要以看得见的方式实现。",
+    img:"assets/03-fayuan.jpg",
+    cap:"石家庄市中级人民法院办公楼 · 图源：法院官网",
+    body:[
+      "这里是观察「法治如何落地」最直接的窗口。立案登记制改革后，「有案必立、有诉必理」把过去的「立案难」变成了一份份当场出具的回执；诉讼服务中心里，导诉台、自助立案机、跨域立案窗口并排而立。",
+      "司法公开的三大平台——审判流程公开、庭审直播、裁判文书上网——把「程序」摊开给公众看。对普通市民来说，这意味着打官司不再靠「找人」，而是靠证据和法条；对法院来说，这意味着每一份判决都要经得起陌生人的阅读。",
+      "更值得写进报告的是「多元解纷」：很多邻里纠纷、物业纠纷在进入审判程序之前，就被人民调解员化解在诉前调解室。这是一种更中国式的治理智慧——把对抗转化为协商，但底线仍然是法律。"
+    ],
+    tags:["立案登记制","司法公开","诉源治理"]
+  },
+  {
+    id:4, k:"fa", name:"民心河 · 一条河的法治课", place:"市区西部 · 沿河带状公园",
+    tag:"环境法治 · 河长制 · 监督权", lat:38.0350, lng:114.5060,
+    quote:"一条河从排污沟变成景观带，中间隔着的不是钱，是法律。",
+    img:"assets/04-minxinhe.jpg",
+    cap:"民心河河道与沿岸垂柳 · 图源：视觉中国",
+    body:[
+      "上世纪九十年代，这条穿城而过的河道还是条「龙须沟」，污水横流、蚊蝇滋生。1997年至1999年，石家庄实施民心河工程，明渠与暗涵结合、雨污分流、两岸带状绿化，把一条排水沟改造成贯穿全城的清水廊道。",
+      "工程背后是制度的升级：《水污染防治法》《环境保护法》确立的按日连续处罚、污染者担责，让「偷排」的成本高到不划算；河长制把责任落到具体的人名下，河边那块「河长公示牌」上印着姓名和电话，就是一份可被追责的公开承诺。",
+      "我在调研中最大的体会是：环境法治给了普通人一种新的权利形态——监督权。你可以打电话，可以拍照举报，可以要求公开监测数据。这条河的美，是可以被公民「监督」出来的美。"
+    ],
+    tags:["《环境保护法》","河长制","公众参与"]
+  },
+  {
+    id:5, k:"he", name:"耿村 · 中国民间故事第一村", place:"藁城区常安镇耿村",
+    tag:"文明 · 口头传承 · 乡土教化", lat:37.9950, lng:114.9300,
+    quote:"没有一本书，却有一整个村子的图书馆藏在人嘴里。",
+    img:"assets/05-gengcun.jpg",
+    cap:"耿村「中国故事第一村」门楼 · 图源：中国青年网",
+    body:[
+      "耿村原名看坟庄，相传明洪武元年（1368）朱元璋义父耿再辰葬于此地，村落由此得名。2006年5月20日，耿村民间故事被国务院列入第一批国家级非物质文化遗产名录。",
+      "自1987年5月15日首次全面普查起，至2023年底共普查11次，发现故事讲述者230余人，命名大中型故事家67人；靳景祥被文化部评为「中国民间文化杰出传承人」，靳正新被授予「中国十大民间故事家」，靳景祥、靳正新、张才才入选国家级非遗传承人。围绕耿村故事，已出版《耿村民间文化大观》3卷、《耿村一千零一夜》6卷等著作20部。2024年，全村耕地1212亩，371户、1330人。",
+      "它对应「文明」这个价值，但方式和博物院完全不同：博物院靠展柜传递文明，耿村靠口头叙事完成道德教化——忠孝、诚信、劝善不经书本，而在农闲与庙会的围坐里一代代说下去。一个村子用嘴，完成了一座馆的工作。"
+    ],
+    tags:["国家级非遗","口头传统","乡土德治"]
+  },
+  {
+    id:6, k:"he", name:"石家庄高新技术产业开发区", place:"黄河大道沿线 · 生物医药与电子信息园区",
+    tag:"富强 · 创新 · 科技伦理", lat:38.0300, lng:114.6100,
+    quote:"创新跑得越快，越需要一条叫「伦理与法治」的护栏。",
+    img:"assets/06-gaoxin.jpg",
+    cap:"高新区生物医药园区 · 图源：人民网河北频道",
+    body:[
+      "1991年获批国家级高新区，这里聚集了以生物医药、电子信息为主体的产业集群。石家庄素有「药都」之称，青霉素、维生素C的产能曾占全国的重要份额——「富强」这一价值，在这里是可以被产量和专利数计量的。",
+      "但创新从不只是技术问题。药品研发涉及临床试验的知情同意、实验动物的伦理审查、数据的真实完整；知识产权保护则是创新者的「安全网」——《专利法》最新修订引入的惩罚性赔偿，就是为了让抄袭者付出高于收益的代价。",
+      "把高新区放进这张道德地图，是想提出一个不那么舒服的问题：当我们为一项技术突破欢呼时，有没有人同时在问「它该不该被做」？这正是课程里「科技伦理」要回答的。"
+    ],
+    tags:["科技伦理","知识产权","高质量发展"]
+  },
+  {
+    id:7, k:"he", name:"太平河 · 滹沱河生态区", place:"市区北部 · 滹沱河沿岸",
+    tag:"和谐 · 生态修复 · 人与自然", lat:38.0900, lng:114.5200,
+    quote:"人和河的和解，是「和谐」最朴素的一种写法。",
+    img:"assets/07-taihe.jpg",
+    cap:"滹沱河与太平河交汇处 · 图源：石家庄新闻网",
+    body:[
+      "滹沱河曾是石家庄的母亲河，也曾因采砂、排污、断流而千疮百孔。近十年的生态修复工程，把河道重新梳理成水面、湿地、绿道与滩地，太平河片区成了市民周末放风筝、跑步的地方。",
+      "「和谐」在这里有两层含义：一是人与自然的和谐，二是人与人的和谐——一片公共绿地，让不同收入、不同年龄的人共享同一段河岸。这种共享，本质上是公共资源的公平分配。",
+      "挑战同样明显：养护成本高、水量依赖调水、节假日人流超过承载。生态修复不是一次性工程，而是一笔需要长期支付的公共账。这一点，我在报告的「问题」部分专门写了。"
+    ],
+    tags:["生态文明","公共空间","可持续治理"]
+  },
+  {
+    id:8, k:"ze", name:"屯头宫灯 · 一枝手艺的账本", place:"藁城区梅花镇屯头村",
+    tag:"产业转型 · 手艺存续 · 劳动尊严", lat:37.9150, lng:114.8150,
+    quote:"机器退了场，手里的活还在，这就叫「还有出路」。",
+    img:"assets/08-gongdeng.jpg",
+    cap:"藁城宫灯博物馆 · 图源：长城网",
+    body:[
+      "藁城宫灯制作技艺是省级非物质文化遗产，屯头村被称为「中国宫灯第一村」。传统工序多达五十余道，从下料、雕刻、裱糊、彩绘到组装，几乎全部依赖手工经验，一年中最忙的是入冬以后——这一行的时间表，是跟着年节走的。",
+      "把它放在「挑战」维度，是因为它和城区那些消失的厂房形成对照：纺织是机器大工业的退场，宫灯是手工技艺的在场。一退一进之间说明「发展」不是单线的——被淘汰的是某种生产组织方式，被留下的是仍然有人愿意买、愿意学的手艺。",
+      "但问题也真实存在：年轻人愿不愿意学、忙季与淡季的收入落差有多大、一件灯的人工能不能换成体面的工资。手艺存续与否，最后都落在这一本账上，而不是落在「非遗」两个字上。"
+    ],
+    tags:["省级非遗","乡村产业","手艺与生计"]
+  },
+  {
+    id:9, k:"ze", name:"岗上村 · 一本功德录", place:"藁城区岗上镇岗上村",
+    tag:"三治融合 · 道德评议 · 基层善治", lat:38.0400, lng:114.7400,
+    quote:"善行被写下来的那一刻，就不再只是善意，而成了可以查证的公共记录。",
+    img:"assets/09-gangshang.jpg",
+    cap:"岗上村功德录碑 · 图源：网络公开资料",
+    body:[
+      "岗上村是全国文明村，以持续记录的《功德录》闻名，村内十余万件好人好事被逐条登记在册；同时设有村法律服务站、道德评议会，把自治、法治、德治三条线拧在一起。",
+      "功德录的意义不在于表扬，而在于把善行变成可追溯的公共档案——这与法治社会强调的「留痕、可追溯」其实是同一种治理逻辑。谁做了什么、什么时候做、由谁评议，都留在纸上，村里的是非因此有了一个共同的参照系。",
+      "「法治的最后一公里」通常卡在知道与会用之间。岗上村给出的答案不是多贴几张标语，而是让制度长在熟人社会的关系里：评议员是邻居，法律服务站就在村委会，纠纷先在院里说，说不通再上法庭。"
+    ],
+    tags:["全国文明村","村规民约","诉源治理"]
+  }
+];
+
+/* ================= 地图 ================= */
+const map = L.map('map',{zoomControl:true,scrollWheelZoom:true}).setView([38.0000,114.7200],10);
+L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{
+  subdomains:['1','2','3','4'],maxZoom:18,attribution:'底图 © 高德地图'
+}).addTo(map);
+
+let markers = {};
+POINTS.forEach(p=>{
+  const icon = L.divIcon({
+    className:'', html:`<div class="pin" data-k="${p.k}" id="pin-${p.id}"><div class="dot"><span>${p.id}</span></div></div>`,
+    iconSize:[30,38], iconAnchor:[15,34]
+  });
+  const m = L.marker([p.lat,p.lng],{icon}).addTo(map);
+  m.on('click',()=>select(p.id,true));
+  markers[p.id]=m;
+});
+
+/* ================= 面板渲染 ================= */
+const panel = document.getElementById('panel');
+let current = null, filter = 'all';
+
+function dimBadge(k){
+  const d = DIM[k];
+  return `<span class="badge" style="background:${d.color}">${d.name}</span>`;
+}
+
+function renderIntro(){
+  current = null;
+  panel.scrollTop = 0;
+  panel.innerHTML = `
+    <div class="kicker">作品说明 / ABOUT</div>
+    <h2 class="pt-title">把家乡画成一张<br>可以被走一遍的地图</h2>
+    <p class="body">这不是一张旅游导览图。九个点位里，五个在市区，四个在藁城：一座集资修建的石桥、一条治过污的河、一个搬空了的老厂区，对照一片惨案遗址、一个讲故事讲了六百年的村子、一本记了几十年的功德录、一门还没失传的制灯手艺。它们分别对应课程中的道德文化传承、法治建设实践、社会主义核心价值观、发展挑战与青年责任四个维度。</p>
+    <p class="body">每个点位配一张现场照片、一段解读和一句提炼的话：这里承载了什么价值、它在今天怎么活着。地图负责「在哪里」，照片负责「是什么样」，文字负责「为什么」——三者合起来，才是一份有温度、有深度、有态度的作业。</p>
+    <div class="stat">
+      <div class="cell"><span class="n" style="color:#b5432f">9</span><span class="l">点位</span></div>
+      <div class="cell"><span class="n" style="color:#2f5d8a">4</span><span class="l">维度</span></div>
+      <div class="cell"><span class="n" style="color:#c08a22">9</span><span class="l">实景照片</span></div>
+      <div class="cell"><span class="n" style="color:#4a6b4a">1</span><span class="l">座城</span></div>
+    </div>
+    <div class="sec-h"><i></i>点位索引</div>
+    <div class="idx" id="idx"></div>
+    <div class="note">说明：点位坐标为示意位置，用于课堂演示；实地调研前请以现场地址为准。文中史实依据《石家庄市志》、地方政协文史资料及公开报道，凡属推断的内容已在报告中注明。</div>
+  `;
+  renderIndex();
+}
+
+function renderIndex(){
+  const box = document.getElementById('idx');
+  if(!box) return;
+  box.innerHTML = POINTS.filter(p=>filter==='all'||p.k===filter).map(p=>`
+    <div class="idx-item ${current===p.id?'active':''}" onclick="select(${p.id},true)">
+      <span class="idx-thumb" style="background-image:url(${p.img})"></span>
+      <span class="idx-txt">
+        <span class="idx-name">${p.name}</span>
+        <span class="idx-meta">${DIM[p.k].name} · ${p.tag}</span>
+      </span>
+      <span class="idx-bar" style="background:${DIM[p.k].color}"></span>
+    </div>`).join('');
+}
+
+function renderPoint(p){
+  panel.scrollTop = 0;
+  panel.innerHTML = `
+    <div class="kicker">NO.${String(p.id).padStart(2,'0')} / ${DIM[p.k].short}</div>
+    ${dimBadge(p.k)}
+    <h2 class="pt-title">${p.name}</h2>
+    <div class="pt-place">${p.place}</div>
+    <figure class="hero" data-k="${p.k}">
+      <img src="${p.img}" alt="${p.name}" loading="lazy">
+      <figcaption>${p.cap}</figcaption>
+    </figure>
+    <div class="quote" data-k="${p.k}">${p.quote}</div>
+    <div class="sec-h"><i></i>点位解读</div>
+    ${p.body.map(t=>`<p class="body">${t}</p>`).join('')}
+    <div class="tagrow">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="note">返回全部点位，可在顶部切换维度筛选；点击地图上的其他标记可直接跳转。</div>
+  `;
+}
+
+function select(id, fly){
+  const p = POINTS.find(x=>x.id===id);
+  if(!p) return;
+  current = id;
+  renderPoint(p);
+  Object.values(markers).forEach(m=>{
+    const el = m.getElement();
+    if(el){ const pin = el.querySelector('.pin'); if(pin) pin.classList.remove('active'); }
+  });
+  const m = markers[id];
+  if(m){
+    const el = m.getElement();
+    if(el){ const pin = el.querySelector('.pin'); if(pin) pin.classList.add('active'); }
+    if(fly) map.flyTo([p.lat,p.lng], Math.max(map.getZoom(),14), {duration:.8});
+  }
+  renderIndex();
+}
+
+/* ================= 筛选 ================= */
+document.getElementById('chips').addEventListener('click', e=>{
+  const btn = e.target.closest('.chip');
+  if(!btn) return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  const k = btn.dataset.k;
+  if(k==='intro'){ filter='all'; renderIntro(); map.flyTo([38.0430,114.5150],12,{duration:.8}); return; }
+  filter = k;
+  Object.entries(markers).forEach(([id,m])=>{
+    const p = POINTS.find(x=>x.id==id);
+    if(k==='all'||p.k===k){ m.addTo(map); } else { map.removeLayer(m); }
+  });
+  if(k==='all'){ renderIntro(); map.flyTo([38.0430,114.5150],12,{duration:.8}); return; }
+  const list = POINTS.filter(p=>p.k===k);
+  panel.innerHTML = `
+    <div class="kicker">维度 / ${DIM[k].short}</div>
+    ${dimBadge(k)}
+    <h2 class="pt-title">${DIM[k].name}</h2>
+    <p class="body">该维度在石家庄共设 ${list.length} 个点位，点击任一条目可查看现场照片与完整解读。</p>
+    <div class="sec-h"><i></i>点位索引</div>
+    <div class="idx" id="idx"></div>
+  `;
+  current = null;
+  renderIndex();
+  renderIndex();
+  if(list.length){ map.flyTo([list[0].lat,list[0].lng],13,{duration:.8}); }
+});
+
+renderIntro();
+setTimeout(()=>map.invalidateSize(),200);
+window.addEventListener('resize',()=>map.invalidateSize());
+</script>
+</body>
+</html>
